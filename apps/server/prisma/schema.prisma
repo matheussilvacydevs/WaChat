@@ -1,0 +1,45 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  cpfCnpj   String?  @unique
+  password  String
+  createdAt DateTime @default(now())
+}
+
+model Contact {
+  id          String    @id // chatId (número ou ID do grupo)
+  name        String
+  avatarUrl   String?
+  isGroup     Boolean   @default(false)
+  status      String    @default("pending") // pending, active
+  lastMessage String?
+  lastTime    DateTime  @default(now())
+  unread      Int       @default(0)
+  messages    Message[]
+}
+
+model Message {
+  id         String   @id @default(uuid())
+  text       String
+  type       String   @default("text") // text, image, document
+  mediaUrl   String?
+  senderName String
+  isMe       Boolean
+  createdAt  DateTime @default(now())
+  
+  contactId  String
+  contact    Contact  @relation(fields: [contactId], references: [id])
+}
